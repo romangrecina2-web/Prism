@@ -1,57 +1,54 @@
 # Android adaptation architecture
 
-## Source roles
+## Roles of the source projects
 
-| Area | Source | Android implementation |
+| Layer | Source | Responsibility |
 |---|---|---|
-| JVM startup and JNI | MojoLauncher | Reuse the existing Android launch pipeline |
-| OpenGL/Vulkan, SDL/GLFW | MojoLauncher | Keep the native Android graphics stack |
-| Touch, keyboard and gamepad input | MojoLauncher | Keep Android input handling and expose Prism settings |
-| Instances and profile metadata | Prism Launcher | Parse Prism-compatible instance folders and component metadata |
-| Version and component resolution | Prism Launcher | Resolve Prism components into Mojang-compatible launch metadata |
-| Mod/resource providers | Prism Launcher + MojoLauncher | Preserve provider behavior and extend missing providers |
-| Android UI | New Prism Android layer | Native Android Views/Fragments; no desktop Qt UI port |
+| Android runtime and app bootstrap | MojoLauncher | JVM startup, JNI, Java runtimes, native graphics, SDL/GLFW, input, game activity and game runner |
+| Android platform core | Prism Android | Prism application bootstrap, device capability detection and storage layout |
+| Instance metadata | Prism Launcher | Parse `instance.cfg`, `mmc-pack.json` and component patch data |
+| Prism launch integration | Prism Android (next stage) | Resolve Prism components and translate them into the launch metadata expected by Mojo |
+| Launcher UI and features | Prism Launcher (next stage) | Native Android instance, account, settings and mod workflows |
 
-## Critical compatibility boundary
+## Runtime bootstrap
 
-Prism instances use an on-disk structure centered on:
+`PrismApplication` subclasses Mojo's `MojoApplication`. It calls the donor's `onCreate()` first, preserving the donor initialization of launcher preferences, storage paths, runtime assets and process configuration. Only then does it initialize `PrismCore`.
 
-- `instance.cfg` for instance settings;
-- `mmc-pack.json` for the ordered component list;
-- `patches/<component-uid>.json` for version/component metadata;
-- an instance-local `minecraft/` or `.minecraft/` game directory.
+`PrismCore` is process-local and idempotent. It reads the storage roots already initialized by Mojo instead of inventing a second root. This matters because the Android runtime's game runner, downloader, Java runtime manager and instance manager all consume those existing paths.
 
-MojoLauncher uses `mojo_instance.json` for its own instance metadata and maintains shared version, library and asset caches. The Android adapter must preserve Prism's instance folder and game directory while resolving its ordered components into launch metadata that Mojo's downloader and GameRunner can consume.
+## Storage layout
 
-A screen-only rebrand is insufficient. The adapter must correctly handle inheritance, disabled components, library rules, native classifiers, JVM/game arguments, Java major-version requirements and per-instance paths.
+The core validates and exposes these directories:
 
-## Implemented
+- `instances/` and `shared_dir/` under the donor's initialized game root;
+- `.minecraft/versions/`, `.minecraft/libraries/`, `.minecraft/assets/` and `.minecraft/crash-reports/`;
+- `logs/` and `tmp/` under the game root;
+- `runtimes/` under the donor's private application data directory;
+- Android's app cache directory.
 
-The first reader in `android-adapter` currently:
+Directory creation fails with an explicit `IOException` if a path is blocked by a file or is not writable. Child-path resolution canonicalizes paths and rejects traversal outside the intended parent.
 
-- reads Prism's sectioned and legacy INI settings, including escaped hash comments;
-- validates component format version 1 in `mmc-pack.json`;
-- preserves component order and disabled/dependency-only flags;
-- reads component patch JSON when present;
-- rejects duplicate IDs, malformed fields and path traversal;
-- follows Prism's game-directory selection rule for `minecraft/` and `.minecraft/`.
+Mojo itself selects app-scoped external storage on Android 10+ and the legacy `games/PrismLauncher` root on Android 9. Prism deliberately consumes that resolved root so all existing donor components remain consistent.
 
-It does not yet resolve component inheritance or launch Minecraft.
+## Device capabilities
 
-## Implementation sequence
+`PrismRuntimeCapabilities` records the Android API level, supported ABIs, current process bitness, maximum Java heap, total physical memory and Android memory class. This is device information only; native library and JVM selection will be implemented in the launch integration stage.
 
-1. Pin the Android donor and verify the Android build in GitHub Actions.
-2. Parse Prism instance metadata. **Initial parser implemented and self-tested.**
-3. Resolve Prism component inheritance and merge the result into the Mojang metadata expected by Mojo's downloader.
-4. Connect the resolved classpath and per-instance game directory to the Android game launch path.
-5. Add Prism instance management and settings UI.
-6. Extend mod/resource management to cover Prism providers and workflows.
-7. Test vanilla, Fabric, Forge/NeoForge, Quilt, imported packs and isolated instance data on Ramus.
+## Current implementation
 
-## Security and release constraints
+- MojoLauncher is pinned as a Git submodule and retained as the technical runtime donor.
+- Prism has its own application ID (`org.prism.launcher`) and build-time app name. The debug APK is signed with the donor's debug build configuration; no release signing key is used.
+- `PrismApplication`, `PrismCore`, `PrismStorageLayout` and `PrismRuntimeCapabilities` establish the Android core.
+- The Prism instance metadata reader remains available and has its own self-test.
+- GitHub Actions runs JVM-only tests, prepares the pinned donor in the temporary build workspace, and builds a debug APK.
 
-- Do not copy the donor's release keystores into this repository.
-- Do not commit the separately supplied Prism signing key; use encrypted GitHub Actions secrets for release signing.
-- Remove authorization-code and token logging from the Android authentication path before shipping.
-- Do not embed private CurseForge/API credentials in the APK.
-- Keep all third-party license notices and include the corresponding source/license information in distributions.
+## Not implemented yet
+
+- Prism component inheritance and patch merging;
+- conversion of a Prism instance to a complete Mojang version document;
+- passing the resolved classpath, arguments, Java requirements and exact per-instance game directory to Mojo's game runner;
+- Prism-native instance management, account flows, settings and mod/provider screens.
+
+## Licensing and release safety
+
+Prism Launcher is GPL-3.0-only, MojoLauncher is LGPLv3, and third-party dependencies retain their own licenses. Preserve notices and provide the corresponding source as required. The current CI job is debug-only and removes donor release keystores and optional API-key files from its temporary workspace. Never commit signing keys, passwords or private API credentials.

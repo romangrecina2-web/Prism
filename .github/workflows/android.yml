@@ -9,16 +9,16 @@ permissions:
   contents: read
 
 concurrency:
-  group: android-build-${{ github.ref }}
+  group: prism-android-build-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
-  donor-baseline:
-    name: Build Android runtime baseline
+  prism-android-core:
+    name: Build Prism Android core
     runs-on: ubuntu-24.04
     timeout-minutes: 90
     steps:
-      - name: Checkout Prism and pinned donor
+      - name: Checkout Prism and pinned Mojo donor
         uses: actions/checkout@v4
         with:
           submodules: recursive
@@ -38,51 +38,26 @@ jobs:
         run: |
           sdkmanager "platforms;android-36" "build-tools;36.0.0" "ndk;29.0.14206865" "cmake;3.22.1"
 
-      - name: Test Prism instance metadata reader
-        run: ./scripts/test-prism-adapter.sh
+      - name: Run Prism core tests
+        run: ./scripts/test-prism-core.sh
 
-      - name: Add Prism adapter sources to the Android app
+      - name: Copy Prism core and metadata adapter into Android app
         run: |
           cp -R android-adapter/src/main/java/. vendor/MojoLauncher/app_mojo/src/main/java/
+          cp -R android-core/src/main/java/. vendor/MojoLauncher/app_mojo/src/main/java/
+          cp -R android-runtime/src/main/java/. vendor/MojoLauncher/app_mojo/src/main/java/
 
-      - name: Remove donor release keystores from build workspace
-        run: |
-          rm -f vendor/MojoLauncher/app_mojo/mojo_release_next.jks
-          rm -f vendor/MojoLauncher/app_mojo/mojo_upload_next.jks
+      - name: Prepare pinned Mojo runtime as Prism
+        run: python3 scripts/prepare_mojo.py vendor/MojoLauncher
 
-      - name: Map Android Gradle plugin to Google Maven artifact
-        working-directory: vendor/MojoLauncher
-        run: |
-          python3 - <<'PY'
-          from pathlib import Path
-
-          settings = Path("settings.gradle")
-          source = settings.read_text(encoding="utf-8")
-          needle = "pluginManagement {\\n    repositories {"
-          replacement = """pluginManagement {
-              resolutionStrategy {
-                  eachPlugin {
-                      if (requested.id.id == "com.android.application") {
-                          useModule("com.android.tools.build:gradle:\u0024{requested.version}")
-                      }
-                  }
-              }
-              repositories {"""
-          if needle in source:
-              source = source.replace(needle, replacement, 1)
-          elif 'useModule("com.android.tools.build:gradle:' not in source:
-              raise SystemExit("Unexpected Mojo settings.gradle; refusing to patch")
-          settings.write_text(source, encoding="utf-8")
-          PY
-
-      - name: Build donor baseline with Prism adapter classes
+      - name: Build Prism Android core debug APK
         working-directory: vendor/MojoLauncher
         run: ./gradlew --no-daemon :app_mojo:assembleFullDebug
 
-      - name: Upload Android baseline APK
+      - name: Upload Prism Android core debug APK
         uses: actions/upload-artifact@v4
         with:
-          name: android-donor-baseline-not-prism
+          name: prism-android-core-debug
           path: vendor/MojoLauncher/app_mojo/build/outputs/apk/full/debug/*.apk
           if-no-files-found: error
           retention-days: 7

@@ -1,29 +1,25 @@
 # Prism Android
 
-**Status: work in progress.** This repository is the Android adaptation project for Prism Launcher. It is not a finished APK or a release.
+**Status: Android core in development.** This repository contains the Android adaptation of Prism Launcher. It is not yet a feature-complete launcher or release APK.
 
-## Architecture
+## Foundation
 
-- Prism Launcher is the source of launcher features and instance/profile behavior.
-- MojoLauncher is included as a pinned Android runtime donor for JVM startup, native graphics, renderers, input and Android-specific storage.
-- The Android implementation translates Prism instance metadata into the launch data required by the Android runtime.
+- MojoLauncher is pinned as the Android runtime donor. Its existing Android application bootstrap, JVM startup, JNI, native graphics stack, SDL/GLFW, input handling, Java runtime support and game runner are retained as the technical foundation.
+- Prism's Android layer initializes after the donor's `MojoApplication`, so the runtime has already initialized its storage and platform constants.
+- The Android package identity and launcher labels are changed to Prism at build time. The donor submodule itself remains pinned and unmodified in Git.
+- Prism core provides a validated storage layout and device capability detection: Android API level, supported ABIs, process bitness and memory limits.
+- The existing Prism metadata reader remains separate from the Android runtime. It is not connected to game launching yet.
 
-The MojoLauncher source is pinned as a Git submodule under `vendor/MojoLauncher`. It is kept separate from this repository's own changes; no changes are pushed to MojoLauncher upstream.
+## Current scope
 
-## Current implementation
+The current debug build is a foundation build: it uses Mojo's existing runtime and launch infrastructure under Prism's application identity. Donor UI and launch flows are intentionally retained temporarily so the runtime can be integrated before Prism-specific screens and features are developed.
 
-- The donor baseline build is configured in GitHub Actions.
-- A first Prism metadata reader now parses `instance.cfg`, `mmc-pack.json` and component patch JSON.
-- The reader validates component identifiers, rejects duplicates and path traversal, preserves component order and exposes the Prism game directory.
-- The parser is not connected to the game launch pipeline yet. The APK must not be treated as a Prism release.
+Not yet implemented: Prism component inheritance and patch resolution, conversion to Mojang launch metadata, connection of Prism instances to the game runner, Prism-specific instance management, authentication UI, mod/provider management and launcher screens.
 
-## Security
+## Build and security
 
-- Never commit signing keystores, passwords, OAuth tokens or API secrets.
-- Release signing must use GitHub Actions secrets.
-- Authentication logs must never contain access tokens, refresh tokens or authorization codes.
-- API credentials embedded in an APK are extractable; privileged API access must use a server-side proxy or a deliberately public client credential.
+GitHub Actions builds only a debug APK. It does not use the supplied Prism release keystore or donor release keystores. Never commit signing keystores, passwords, OAuth tokens or private API credentials. The build preparation removes donor release keystores and the optional CurseForge key file from the temporary CI workspace.
 
 ## Licensing
 
-Prism Launcher source is GPL-3.0-only. MojoLauncher is LGPLv3. Third-party components retain their own licenses and notices. The final distribution must include the applicable license texts and attribution.
+Prism Launcher source is GPL-3.0-only. MojoLauncher is LGPLv3. Third-party components retain their own licenses and notices. Distributions must include applicable license texts, notices and corresponding source availability.
