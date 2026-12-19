@@ -36,16 +36,23 @@ jobs:
         run: |
           sdkmanager "platforms;android-36" "build-tools;36.0.0" "ndk;29.0.14206865" "cmake;3.22.1"
 
+      - name: Test Prism instance metadata reader
+        run: ./scripts/test-prism-adapter.sh
+
+      - name: Add Prism adapter sources to the Android app
+        run: |
+          cp -R android-adapter/src/main/java/. vendor/MojoLauncher/app_mojo/src/main/java/
+
       - name: Remove donor release keystores from build workspace
         run: |
           rm -f vendor/MojoLauncher/app_mojo/mojo_release_next.jks
           rm -f vendor/MojoLauncher/app_mojo/mojo_upload_next.jks
 
-      - name: Build donor baseline
+      - name: Build donor baseline with Prism adapter classes
         working-directory: vendor/MojoLauncher
         run: ./gradlew --no-daemon :app_mojo:assembleFullDebug
 
-      - name: Upload donor baseline APK
+      - name: Upload Android baseline APK
         uses: actions/upload-artifact@v4
         with:
           name: android-donor-baseline-not-prism

@@ -6,13 +6,16 @@
 
 - Prism Launcher is the source of launcher features and instance/profile behavior.
 - MojoLauncher is included as a pinned Android runtime donor for JVM startup, native graphics, renderers, input and Android-specific storage.
-- The Android implementation will translate Prism instance metadata into the launch data required by the Android runtime.
+- The Android implementation translates Prism instance metadata into the launch data required by the Android runtime.
 
 The MojoLauncher source is pinned as a Git submodule under `vendor/MojoLauncher`. It is kept separate from this repository's own changes; no changes are pushed to MojoLauncher upstream.
 
-## Current build check
+## Current implementation
 
-The Android workflow currently builds an **unmodified donor baseline** to validate the Android toolchain. Its APK is not a Prism build and must not be treated as a Prism release. Prism profile parsing and runtime integration are the next implementation stages.
+- The donor baseline build is configured in GitHub Actions.
+- A first Prism metadata reader now parses `instance.cfg`, `mmc-pack.json` and component patch JSON.
+- The reader validates component identifiers, rejects duplicates and path traversal, preserves component order and exposes the Prism game directory.
+- The parser is not connected to the game launch pipeline yet. The APK must not be treated as a Prism release.
 
 ## Security
 

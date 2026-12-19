@@ -25,11 +25,24 @@ MojoLauncher uses `mojo_instance.json` for its own instance metadata and maintai
 
 A screen-only rebrand is insufficient. The adapter must correctly handle inheritance, disabled components, library rules, native classifiers, JVM/game arguments, Java major-version requirements and per-instance paths.
 
+## Implemented
+
+The first reader in `android-adapter` currently:
+
+- reads the INI-style `instance.cfg`;
+- validates component format version 1 in `mmc-pack.json`;
+- preserves component order and disabled/dependency-only flags;
+- reads component patch JSON when present;
+- rejects duplicate IDs, malformed fields and path traversal;
+- follows Prism's game-directory selection rule for `minecraft/` and `.minecraft/`.
+
+It does not yet resolve component inheritance or launch Minecraft.
+
 ## Implementation sequence
 
-1. Verify the pinned Android donor builds in GitHub Actions.
-2. Implement safe readers for `instance.cfg`, `mmc-pack.json` and component patch JSON.
-3. Resolve Prism component inheritance and merge the result into the launch metadata expected by Mojo's downloader.
+1. Pin the Android donor and verify the Android build in GitHub Actions.
+2. Parse Prism instance metadata. **Initial parser implemented and self-tested.**
+3. Resolve Prism component inheritance and merge the result into the Mojang metadata expected by Mojo's downloader.
 4. Connect the resolved classpath and per-instance game directory to the Android game launch path.
 5. Add Prism instance management and settings UI.
 6. Extend mod/resource management to cover Prism providers and workflows.
