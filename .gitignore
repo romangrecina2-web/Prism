@@ -1,0 +1,22 @@
+# Android / Gradle
+.gradle/
+**/build/
+local.properties
+*.iml
+.idea/
+
+# Generated packages
+*.apk
+*.aab
+
+# Signing material and local secrets
+*.jks
+*.keystore
+*.p12
+*.pfx
+secrets.properties
+.env
+
+# OS
+.DS_Store
+Thumbs.db
