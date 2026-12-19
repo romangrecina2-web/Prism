@@ -50,6 +50,31 @@ jobs:
           rm -f vendor/MojoLauncher/app_mojo/mojo_release_next.jks
           rm -f vendor/MojoLauncher/app_mojo/mojo_upload_next.jks
 
+      - name: Map Android Gradle plugin to Google Maven artifact
+        working-directory: vendor/MojoLauncher
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+
+          settings = Path("settings.gradle")
+          source = settings.read_text(encoding="utf-8")
+          needle = "pluginManagement {\\n    repositories {"
+          replacement = """pluginManagement {
+              resolutionStrategy {
+                  eachPlugin {
+                      if (requested.id.id == "com.android.application") {
+                          useModule("com.android.tools.build:gradle:\u0024{requested.version}")
+                      }
+                  }
+              }
+              repositories {"""
+          if needle in source:
+              source = source.replace(needle, replacement, 1)
+          elif 'useModule("com.android.tools.build:gradle:' not in source:
+              raise SystemExit("Unexpected Mojo settings.gradle; refusing to patch")
+          settings.write_text(source, encoding="utf-8")
+          PY
+
       - name: Build donor baseline with Prism adapter classes
         working-directory: vendor/MojoLauncher
         run: ./gradlew --no-daemon :app_mojo:assembleFullDebug
