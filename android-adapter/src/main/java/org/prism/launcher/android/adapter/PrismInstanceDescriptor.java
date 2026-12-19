@@ -38,6 +38,16 @@ public final class PrismInstanceDescriptor {
     public String getSetting(String key) { return settings.get(key); }
     public List<PrismComponent> getComponents() { return components; }
 
+    /** Returns the enabled net.minecraft component version, or null if it is absent/disabled. */
+    public String getMinecraftVersion() {
+        for (PrismComponent component : components) {
+            if ("net.minecraft".equals(component.getUid())) {
+                return component.isDisabled() ? null : component.getVersion();
+            }
+        }
+        return null;
+    }
+
     public List<PrismComponent> getEnabledComponents() {
         List<PrismComponent> enabled = new ArrayList<>();
         for (PrismComponent component : components) {
