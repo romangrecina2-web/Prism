@@ -70,7 +70,7 @@ public final class PrismInstanceReader {
 
     private static String stripHashComment(String line) {
         for (int i = 0; i < line.length(); i++) {
-            if (line.charAt(i) == '#' && (i == 0 || line.charAt(i - 1) != '\\\\')) return line.substring(0, i);
+            if (line.charAt(i) == '#' && (i == 0 || line.charAt(i - 1) != 92)) return line.substring(0, i);
         }
         return line;
     }
@@ -81,11 +81,11 @@ public final class PrismInstanceReader {
         for (int i = 0; i < value.length(); i++) {
             char current = value.charAt(i);
             if (escaped) {
-                if (current == 'n') result.append('\\n');
-                else if (current == 't') result.append('\\t');
+                if (current == 'n') result.append((char) 10);
+                else if (current == 't') result.append((char) 9);
                 else result.append(current);
                 escaped = false;
-            } else if (current == '\\\\') escaped = true;
+            } else if (current == 92) escaped = true;
             else result.append(current);
         }
         return result.toString();
