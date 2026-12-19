@@ -29,7 +29,7 @@ A screen-only rebrand is insufficient. The adapter must correctly handle inherit
 
 The first reader in `android-adapter` currently:
 
-- reads the INI-style `instance.cfg`;
+- reads Prism's sectioned and legacy INI settings, including escaped hash comments;
 - validates component format version 1 in `mmc-pack.json`;
 - preserves component order and disabled/dependency-only flags;
 - reads component patch JSON when present;

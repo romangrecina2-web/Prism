@@ -21,14 +21,14 @@ public final class PrismInstanceReaderSelfTest {
         try {
             Files.createDirectories(root.resolve("minecraft"));
             Files.createDirectories(root.resolve("patches"));
-            write(root.resolve("instance.cfg"), "[General]\nname=Vanilla Test\niconKey=grass\nInstanceType=OneSix\n");
+            write(root.resolve("instance.cfg"), "[General]\nname=Vanilla\\\\#Test # comment\niconKey=grass\nInstanceType=OneSix\n");
             write(root.resolve("mmc-pack.json"), "{\"formatVersion\":1,\"components\":["
                     + "{\"uid\":\"net.minecraft\",\"version\":\"1.20.1\",\"important\":true},"
                     + "{\"uid\":\"net.fabricmc.fabric-loader\",\"version\":\"0.15.0\",\"disabled\":true}]} ");
             write(root.resolve("patches/net.minecraft.json"), "{\"uid\":\"net.minecraft\",\"version\":\"1.20.1\",\"mainClass\":\"net.minecraft.client.main.Main\"}");
 
             PrismInstanceDescriptor instance = new PrismInstanceReader().read(root.toFile());
-            check("Vanilla Test".equals(instance.getName()), "instance name");
+            check("Vanilla#Test".equals(instance.getName()), "instance name and escaped comment marker");
             check("grass".equals(instance.getIconKey()), "instance icon");
             check("OneSix".equals(instance.getInstanceType()), "instance type");
             check(instance.getGameDirectory().getCanonicalFile().equals(root.resolve("minecraft").toFile().getCanonicalFile()), "minecraft directory");

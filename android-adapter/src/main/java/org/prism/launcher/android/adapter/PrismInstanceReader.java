@@ -65,8 +65,8 @@ public final class PrismInstanceReader {
                 new FileInputStream(file), StandardCharsets.UTF_8))) {
             String line;
             while ((line = reader.readLine()) != null) {
-                String trimmed = line.trim();
-                if (trimmed.isEmpty() || trimmed.startsWith(";") || trimmed.startsWith("#")) continue;
+                String trimmed = stripHashComment(line).trim();
+                if (trimmed.isEmpty() || trimmed.startsWith(";")) continue;
                 if (trimmed.startsWith("[") && trimmed.endsWith("]") && trimmed.length() > 2) {
                     section = trimmed.substring(1, trimmed.length() - 1).trim();
                     continue;
@@ -74,7 +74,7 @@ public final class PrismInstanceReader {
                 int separator = trimmed.indexOf('=');
                 if (separator <= 0) continue;
                 String key = trimmed.substring(0, separator).trim();
-                String value = unquote(trimmed.substring(separator + 1).trim());
+                String value = unquote(unescape(trimmed.substring(separator + 1).trim()));
                 if (key.isEmpty()) continue;
                 values.put(key, value);
                 if (!section.isEmpty()) values.put(section + "." + key, value);
@@ -83,8 +83,37 @@ public final class PrismInstanceReader {
         return values;
     }
 
+    private static String stripHashComment(String line) {
+        for (int i = 1; i < line.length(); i++) {
+            if (line.charAt(i) == '#' && line.charAt(i - 1) != '\\') {
+                return line.substring(0, i);
+            }
+        }
+        return line;
+    }
+
+    private static String unescape(String value) {
+        StringBuilder result = new StringBuilder(value.length());
+        boolean escaped = false;
+        for (int i = 0; i < value.length(); i++) {
+            char current = value.charAt(i);
+            if (escaped) {
+                if (current == 'n') result.append('\n');
+                else if (current == 't') result.append('\t');
+                else result.append(current);
+                escaped = false;
+            } else if (current == '\\') {
+                escaped = true;
+            } else {
+                result.append(current);
+            }
+        }
+        return result.toString();
+    }
+
     private static String unquote(String value) {
-        if (value.length() >= 2 && value.charAt(0) == '"' && value.charAt(value.length() - 1) == '"') {
+        boolean containsSpecial = value.indexOf(';') >= 0 || value.indexOf('=') >= 0 || value.indexOf(',') >= 0;
+        if (containsSpecial && value.length() >= 2 && value.charAt(0) == '"' && value.charAt(value.length() - 1) == '"') {
             return value.substring(1, value.length() - 1);
         }
         return value;
