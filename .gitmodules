@@ -1,0 +1,3 @@
+[submodule "MojoLauncher"]
+	path = vendor/MojoLauncher
+	url = https://github.com/MojoLauncher/MojoLauncher.git
