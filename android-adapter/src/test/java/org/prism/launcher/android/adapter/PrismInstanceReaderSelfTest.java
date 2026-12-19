@@ -21,7 +21,7 @@ public final class PrismInstanceReaderSelfTest {
         try {
             Files.createDirectories(root.resolve("minecraft"));
             Files.createDirectories(root.resolve("patches"));
-            write(root.resolve("instance.cfg"), "[General]\nname=Vanilla\\\\#Test # comment\niconKey=grass\nInstanceType=OneSix\n");
+            write(root.resolve("instance.cfg"), "# Prism instance settings\n[General]\nname=Vanilla\\#Test # comment\niconKey=grass\nInstanceType=OneSix\n");
             write(root.resolve("mmc-pack.json"), "{\"formatVersion\":1,\"components\":["
                     + "{\"uid\":\"net.minecraft\",\"version\":\"1.20.1\",\"important\":true},"
                     + "{\"uid\":\"net.fabricmc.fabric-loader\",\"version\":\"0.15.0\",\"disabled\":true}]} ");
@@ -31,6 +31,10 @@ public final class PrismInstanceReaderSelfTest {
             check("Vanilla#Test".equals(instance.getName()), "instance name and escaped comment marker");
             check("grass".equals(instance.getIconKey()), "instance icon");
             check("OneSix".equals(instance.getInstanceType()), "instance type");
+            check("1.20.1".equals(instance.getMinecraftVersion()), "base Minecraft version");
+            check("1.20.1".equals(instance.getComponents().get(0).getCachedVersion()), "cached component version");
+            check("Minecraft".equals(instance.getComponents().get(0).getCachedName()), "cached component name");
+            check(instance.getComponents().get(0).isCachedVolatile(), "cached volatile flag");
             check(instance.getGameDirectory().getCanonicalFile().equals(root.resolve("minecraft").toFile().getCanonicalFile()), "minecraft directory");
             check(instance.getComponents().size() == 2, "component count");
             check("net.minecraft".equals(instance.getComponents().get(0).getUid()), "component order");
