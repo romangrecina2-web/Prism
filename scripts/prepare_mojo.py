@@ -21,13 +21,14 @@ def prepare(root: Path) -> None:
     build = app / "build.gradle"
     manifest = app / "src/main/AndroidManifest.xml"
     tools = app / "src/main/java/git/artdeell/mojo/Tools.java"
+    account_spinner = app / "src/main/java/com/kdt/mcgui/AccountSpinner.java"
     main_layouts = (
         app / "src/main/res/layout/activity_mojo_ui.xml",
         app / "src/main/res/layout-land/activity_mojo_ui.xml",
     )
     resources = app / "src/main/res"
 
-    for required in (build, manifest, tools, resources, *main_layouts):
+    for required in (build, manifest, tools, account_spinner, resources, *main_layouts):
         if not required.exists():
             raise RuntimeError(f"Pinned Mojo checkout is incomplete: {required}")
 
@@ -56,6 +57,23 @@ def prepare(root: Path) -> None:
         replace_once(main_layout,
                      'android:name="git.artdeell.mojo.fragments.MainMenuFragment"',
                      'android:name="org.prism.launcher.android.ui.PrismHomeFragment"')
+
+    replace_once(account_spinner,
+                 """        if(account == null) {
+            if(i == 0) {
+                createAccount();
+            }else {
+                Tools.showError(adapterView.getContext(), new NullPointerException());
+            }
+            return;
+        }""",
+                 """        if (account == null) {
+            // Position zero is the explicit "Add account" row. Its adapter view
+            // already invokes createAccount() on a real user click. Ignore the
+            // selection callback here because setSelection(0) during reload is
+            // also reported as onItemSelected() on an empty account list.
+            return;
+        }""")
 
     replace_once(tools, 'public static String APP_NAME = "MojoLauncher";',
                  'public static String APP_NAME = "PrismLauncher";')
