@@ -1,14 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="prism_home_eyebrow">PRISM LAUNCHER</string>
+    <string name="prism_brand_tagline">MINECRAFT JAVA EDITION</string>
+    <string name="prism_screen_eyebrow">PRISM LAUNCHER</string>
     <string name="prism_home_title">Your instances</string>
-    <string name="prism_home_subtitle">Manage Minecraft profiles in one place.</string>
+    <string name="prism_home_subtitle">Manage your Minecraft profiles in one place.</string>
     <string name="prism_instances_title">Instances</string>
-    <string name="prism_create_instance">Create</string>
+    <string name="prism_create_instance">Create instance</string>
     <string name="prism_metadata_badge">PROFILE</string>
     <string name="prism_unknown_version">Unknown version</string>
     <string name="prism_instance_details">Minecraft %1$s · %2$d components</string>
-    <string name="prism_metadata_only">Profile metadata only · launch integration pending</string>
+    <string name="prism_metadata_only">Profile metadata only · game launch is not connected yet</string>
     <string name="prism_invalid_instance">Invalid instance: %1$s</string>
     <string name="prism_empty_title">No instances yet</string>
     <string name="prism_empty_hint">Create a vanilla profile to get started.</string>
@@ -17,6 +18,57 @@
     <string name="prism_create_dialog_title">New vanilla instance</string>
     <string name="prism_instance_created">Instance profile created</string>
     <string name="prism_storage_error">Prism storage error: %1$s</string>
+
+    <string name="prism_nav_instances">Instances</string>
+    <string name="prism_nav_mods">Mods</string>
+    <string name="prism_nav_accounts">Accounts</string>
+    <string name="prism_nav_settings">Settings</string>
+
+    <string name="prism_mods_title">Mods &amp; content</string>
+    <string name="prism_mods_subtitle">Content management is being connected to Prism instances.</string>
+    <string name="prism_mods_category_mods">Mods</string>
+    <string name="prism_mods_category_mods_description">Install and manage instance-specific modifications.</string>
+    <string name="prism_mods_category_resources">Resource packs</string>
+    <string name="prism_mods_category_resources_description">Keep textures and resource packs separate for each instance.</string>
+    <string name="prism_mods_category_shaders">Shaders</string>
+    <string name="prism_mods_category_shaders_description">Manage shader packs and graphics profiles.</string>
+    <string name="prism_coming_soon">In development</string>
+    <string name="prism_mods_empty_hint">The content manager is not connected yet. Installing, updating and removing add-ons are not available in this build.</string>
+
+    <string name="prism_accounts_title">Accounts</string>
+    <string name="prism_accounts_subtitle">Connect and switch the account used by Minecraft.</string>
+    <string name="prism_no_account_title">No account selected</string>
+    <string name="prism_no_account_hint">Add a Microsoft, Ely.by or local account to continue.</string>
+    <string name="prism_account_status_missing">NOT CONNECTED</string>
+    <string name="prism_account_status_connected">ACTIVE ACCOUNT</string>
+    <string name="prism_account_type">Provider: %1$s</string>
+    <string name="prism_account_switch_hint">Use the account selector in the top bar to switch between saved accounts.</string>
+    <string name="prism_account_add">Add account</string>
+    <string name="prism_account_add_another">Add another account</string>
+
+    <string name="prism_settings_title">Settings</string>
+    <string name="prism_settings_subtitle">Storage and device runtime information.</string>
+    <string name="prism_storage_title">Game storage</string>
+    <string name="prism_storage_path">Location: %1$s</string>
+    <string name="prism_device_title">Device runtime</string>
+    <string name="prism_device_details">Android %1$d · %2$s-bit process</string>
+    <string name="prism_device_abis">Supported ABIs: %1$s</string>
+    <string name="prism_memory_class">Android memory class: %1$d MB</string>
+    <string name="prism_settings_unavailable_title">Runtime information unavailable</string>
+    <string name="prism_settings_unavailable_message">%1$s</string>
+    <string name="prism_about_title">About Prism</string>
+    <string name="prism_about_status">Preview build · instance launch integration is still in development.</string>
+
+    <string name="prism_auth_title">Add account</string>
+    <string name="prism_auth_subtitle">Choose an account provider.</string>
+    <string name="prism_auth_microsoft">Microsoft account</string>
+    <string name="prism_auth_microsoft_description">Sign in with a Microsoft account that owns Minecraft Java Edition.</string>
+    <string name="prism_auth_local">Local account</string>
+    <string name="prism_auth_local_description">Create an offline profile for local testing.</string>
+    <string name="prism_auth_elyby">Ely.by account</string>
+    <string name="prism_auth_elyby_description">Sign in through the Ely.by authentication service.</string>
+    <string name="prism_auth_note">The secure sign-in and token handling are provided by the Android runtime.</string>
+
     <plurals name="prism_instance_count">
         <item quantity="one">%d instance</item>
         <item quantity="other">%d instances</item>

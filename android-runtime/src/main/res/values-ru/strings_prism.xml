@@ -1,14 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="prism_home_eyebrow">PRISM LAUNCHER</string>
+    <string name="prism_brand_tagline">MINECRAFT JAVA EDITION</string>
+    <string name="prism_screen_eyebrow">PRISM LAUNCHER</string>
     <string name="prism_home_title">Ваши сборки</string>
-    <string name="prism_home_subtitle">Управление профилями Minecraft в одном месте.</string>
+    <string name="prism_home_subtitle">Управляйте профилями Minecraft в одном месте.</string>
     <string name="prism_instances_title">Сборки</string>
-    <string name="prism_create_instance">Создать</string>
+    <string name="prism_create_instance">Создать сборку</string>
     <string name="prism_metadata_badge">ПРОФИЛЬ</string>
     <string name="prism_unknown_version">Версия неизвестна</string>
     <string name="prism_instance_details">Minecraft %1$s · компонентов: %2$d</string>
-    <string name="prism_metadata_only">Только профиль · запуск пока не подключён</string>
+    <string name="prism_metadata_only">Только метаданные · запуск игры пока не подключён</string>
     <string name="prism_invalid_instance">Повреждённая сборка: %1$s</string>
     <string name="prism_empty_title">Сборок пока нет</string>
     <string name="prism_empty_hint">Создайте vanilla-профиль, чтобы начать.</string>
@@ -17,6 +18,57 @@
     <string name="prism_create_dialog_title">Новая vanilla-сборка</string>
     <string name="prism_instance_created">Профиль создан</string>
     <string name="prism_storage_error">Ошибка хранилища Prism: %1$s</string>
+
+    <string name="prism_nav_instances">Сборки</string>
+    <string name="prism_nav_mods">Моды</string>
+    <string name="prism_nav_accounts">Аккаунты</string>
+    <string name="prism_nav_settings">Настройки</string>
+
+    <string name="prism_mods_title">Моды и контент</string>
+    <string name="prism_mods_subtitle">Подключение менеджера контента к сборкам Prism находится в разработке.</string>
+    <string name="prism_mods_category_mods">Моды</string>
+    <string name="prism_mods_category_mods_description">Установка и управление модификациями отдельно для каждой сборки.</string>
+    <string name="prism_mods_category_resources">Ресурспаки</string>
+    <string name="prism_mods_category_resources_description">Текстуры и ресурспаки отдельно для каждой сборки.</string>
+    <string name="prism_mods_category_shaders">Шейдеры</string>
+    <string name="prism_mods_category_shaders_description">Управление шейдерами и графическими профилями.</string>
+    <string name="prism_coming_soon">В разработке</string>
+    <string name="prism_mods_empty_hint">Менеджер контента пока не подключён. Установка, обновление и удаление дополнений в этой сборке недоступны.</string>
+
+    <string name="prism_accounts_title">Аккаунты</string>
+    <string name="prism_accounts_subtitle">Подключение и выбор аккаунта для Minecraft.</string>
+    <string name="prism_no_account_title">Аккаунт не выбран</string>
+    <string name="prism_no_account_hint">Добавьте Microsoft, Ely.by или локальный аккаунт.</string>
+    <string name="prism_account_status_missing">НЕ ПОДКЛЮЧЁН</string>
+    <string name="prism_account_status_connected">АКТИВНЫЙ АККАУНТ</string>
+    <string name="prism_account_type">Провайдер: %1$s</string>
+    <string name="prism_account_switch_hint">Для переключения между сохранёнными аккаунтами используйте список в верхней панели.</string>
+    <string name="prism_account_add">Добавить аккаунт</string>
+    <string name="prism_account_add_another">Добавить ещё аккаунт</string>
+
+    <string name="prism_settings_title">Настройки</string>
+    <string name="prism_settings_subtitle">Информация о хранилище и среде устройства.</string>
+    <string name="prism_storage_title">Хранилище игры</string>
+    <string name="prism_storage_path">Путь: %1$s</string>
+    <string name="prism_device_title">Среда устройства</string>
+    <string name="prism_device_details">Android %1$d · процесс %2$s-bit</string>
+    <string name="prism_device_abis">Поддерживаемые ABI: %1$s</string>
+    <string name="prism_memory_class">Класс памяти Android: %1$d МБ</string>
+    <string name="prism_settings_unavailable_title">Данные среды недоступны</string>
+    <string name="prism_settings_unavailable_message">%1$s</string>
+    <string name="prism_about_title">О Prism</string>
+    <string name="prism_about_status">Тестовая сборка · интеграция запуска сборок ещё в разработке.</string>
+
+    <string name="prism_auth_title">Добавить аккаунт</string>
+    <string name="prism_auth_subtitle">Выберите способ авторизации.</string>
+    <string name="prism_auth_microsoft">Аккаунт Microsoft</string>
+    <string name="prism_auth_microsoft_description">Вход через Microsoft-аккаунт с Minecraft Java Edition.</string>
+    <string name="prism_auth_local">Локальный аккаунт</string>
+    <string name="prism_auth_local_description">Создать офлайн-профиль для локального тестирования.</string>
+    <string name="prism_auth_elyby">Аккаунт Ely.by</string>
+    <string name="prism_auth_elyby_description">Войти через сервис авторизации Ely.by.</string>
+    <string name="prism_auth_note">Защищённый вход и обработка токенов выполняются Android runtime.</string>
+
     <plurals name="prism_instance_count">
         <item quantity="one">%d сборка</item>
         <item quantity="few">%d сборки</item>

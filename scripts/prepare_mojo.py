@@ -22,13 +22,19 @@ def prepare(root: Path) -> None:
     manifest = app / "src/main/AndroidManifest.xml"
     tools = app / "src/main/java/git/artdeell/mojo/Tools.java"
     account_spinner = app / "src/main/java/com/kdt/mcgui/AccountSpinner.java"
+    launcher_activity = app / "src/main/java/git/artdeell/mojo/LauncherActivity.java"
     main_layouts = (
         app / "src/main/res/layout/activity_mojo_ui.xml",
         app / "src/main/res/layout-land/activity_mojo_ui.xml",
     )
+    prism_layouts = (
+        app / "src/main/res/layout/activity_prism.xml",
+        app / "src/main/res/layout-land/activity_prism.xml",
+    )
     resources = app / "src/main/res"
 
-    for required in (build, manifest, tools, account_spinner, resources, *main_layouts):
+    for required in (build, manifest, tools, account_spinner, launcher_activity,
+                     resources, *main_layouts, *prism_layouts):
         if not required.exists():
             raise RuntimeError(f"Pinned Mojo checkout is incomplete: {required}")
 
@@ -57,6 +63,100 @@ def prepare(root: Path) -> None:
         replace_once(main_layout,
                      'android:name="git.artdeell.mojo.fragments.MainMenuFragment"',
                      'android:name="org.prism.launcher.android.ui.PrismHomeFragment"')
+
+    # Route the donor activity through Prism's own shell while retaining the
+    # donor's authentication, task tracking, storage and game-runtime services.
+    replace_once(launcher_activity, 'setContentView(R.layout.activity_mojo_ui);',
+                 'setContentView(R.layout.activity_prism);')
+
+    replace_once(launcher_activity,
+                 """        @Override
+        public void onFragmentResumed(@NonNull FragmentManager fm, @NonNull Fragment f) {
+            mSettingsButton.setImageDrawable(ContextCompat.getDrawable(getBaseContext(), f instanceof MainMenuFragment
+                    ? R.drawable.ic_px_sliders : R.drawable.ic_px_home));
+        }""",
+                 """        @Override
+        public void onFragmentResumed(@NonNull FragmentManager fm, @NonNull Fragment f) {
+            boolean settingsPage = f instanceof org.prism.launcher.android.ui.PrismSectionFragment
+                    && "settings".equals(((org.prism.launcher.android.ui.PrismSectionFragment) f).getSection());
+            mSettingsButton.setImageDrawable(ContextCompat.getDrawable(getBaseContext(),
+                    settingsPage ? R.drawable.ic_px_home : R.drawable.ic_px_sliders));
+            if (f instanceof org.prism.launcher.android.ui.PrismUiFragment) {
+                org.prism.launcher.android.ui.PrismNavigation.updateNavigation(
+                        LauncherActivity.this,
+                        ((org.prism.launcher.android.ui.PrismUiFragment) f).getNavigationSection());
+            }
+        }""")
+
+    replace_once(launcher_activity,
+                 """        // Allow starting the add account only from the main menu, should it be moved to fragment itself ?
+        if(!(fragment instanceof MainMenuFragment)) return false;
+
+        Tools.swapFragment(this, SelectAuthFragment.class, SelectAuthFragment.TAG, null);""",
+                 """        // Prism screens can launch the runtime's existing authentication providers.
+        if(!(fragment instanceof org.prism.launcher.android.ui.PrismUiFragment)) return false;
+
+        Tools.swapFragment(this, org.prism.launcher.android.ui.PrismAuthFragment.class,
+                "PRISM_AUTH", null);""")
+
+    replace_once(launcher_activity,
+                 """        if(fragment instanceof MainMenuFragment){
+            Tools.swapFragment(this, LauncherPreferenceFragment.class, SETTING_FRAGMENT_TAG, null);
+        } else{
+            // The setting button doubles as a home button now
+            Tools.backToMainMenu(this);
+        }""",
+                 """        if (fragment instanceof org.prism.launcher.android.ui.PrismSectionFragment
+                && "settings".equals(((org.prism.launcher.android.ui.PrismSectionFragment) fragment).getSection())) {
+            org.prism.launcher.android.ui.PrismNavigation.navigate(this, "instances");
+        } else {
+            org.prism.launcher.android.ui.PrismNavigation.navigate(this, "settings");
+        }""")
+
+    replace_once(launcher_activity, "        bindViews();",
+                 "        bindViews();\n        setupPrismNavigation();")
+
+    replace_once(launcher_activity,
+                 """        super.onBackPressed();
+    }
+
+    @SuppressWarnings("SameParameterValue")""",
+                 """        Fragment current = getSupportFragmentManager().findFragmentById(mFragmentView.getId());
+        if (getSupportFragmentManager().getBackStackEntryCount() == 0
+                && current instanceof org.prism.launcher.android.ui.PrismUiFragment
+                && !"instances".equals(((org.prism.launcher.android.ui.PrismUiFragment) current).getNavigationSection())) {
+            org.prism.launcher.android.ui.PrismNavigation.navigate(this, "instances");
+            return;
+        }
+        super.onBackPressed();
+    }
+
+    @SuppressWarnings("SameParameterValue")""")
+
+    replace_once(launcher_activity,
+                 """    private void bindViews(){
+        mFragmentView = findViewById(R.id.container_fragment);
+        mSettingsButton = findViewById(R.id.setting_button);
+        mProgressLayout = findViewById(R.id.progress_layout);
+    }
+}""",
+                 """    private void bindViews(){
+        mFragmentView = findViewById(R.id.container_fragment);
+        mSettingsButton = findViewById(R.id.setting_button);
+        mProgressLayout = findViewById(R.id.progress_layout);
+    }
+
+    private void setupPrismNavigation() {
+        findViewById(R.id.prism_nav_instances).setOnClickListener(
+                v -> org.prism.launcher.android.ui.PrismNavigation.navigate(this, "instances"));
+        findViewById(R.id.prism_nav_mods).setOnClickListener(
+                v -> org.prism.launcher.android.ui.PrismNavigation.navigate(this, "mods"));
+        findViewById(R.id.prism_nav_accounts).setOnClickListener(
+                v -> org.prism.launcher.android.ui.PrismNavigation.navigate(this, "accounts"));
+        findViewById(R.id.prism_nav_settings).setOnClickListener(
+                v -> org.prism.launcher.android.ui.PrismNavigation.navigate(this, "settings"));
+    }
+}""")
 
     replace_once(account_spinner,
                  """        if(account == null) {

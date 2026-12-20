@@ -8,7 +8,9 @@
 | Android platform core | Prism Android | Prism application bootstrap, device capability detection and storage layout |
 | Instance metadata | Prism Launcher | Parse `instance.cfg`, `mmc-pack.json` and component patch data |
 | Instance management | Prism Android | Scan, validate and create Prism instance metadata in Android app storage |
+| Android UI shell | Prism Android | Launcher shell, account selector, bottom navigation and native section pages |
 | Android home screen | Prism Android | Native instance list, status cards and vanilla profile creation |
+| Account provider picker | Prism Android | Provider selection UI; delegates secure sign-in to Mojo's auth implementation |
 | Prism launch integration | Prism Android (next stage) | Resolve Prism components and translate them into the launch metadata expected by Mojo |
 
 ## Runtime bootstrap
@@ -42,11 +44,13 @@ Mojo itself selects app-scoped external storage on Android 10+ and the legacy `g
 - `PrismApplication`, `PrismCore`, `PrismStorageLayout` and `PrismRuntimeCapabilities` establish the Android core.
 - `PrismInstanceReader` reads Prism instance metadata and component patches.
 - `PrismInstanceRepository` scans instances, returns validation warnings for broken folders, and creates vanilla instance metadata using safe directory names and atomic file writes.
-- `PrismHomeFragment` replaces only the donor's initial home fragment. It preserves the donor activity, account spinner, settings navigation and runtime services while presenting a Prism-styled instance list.
-- The CI preparation copies Prism's Android resources and replaces the home fragment class only in the temporary Mojo build workspace.
+- Prism owns the full launcher shell and uses independent `PrismUiFragment` screens for Instances, Mods, Accounts, Settings and provider selection. These screens do not inherit the donor's home-menu fragment.
+- `PrismNavigation` replaces the main content without accumulating tab back-stack entries. Account sign-in still delegates to Mojo's established Microsoft, local and Ely.by authentication implementation.
+- The donor `LauncherActivity` remains the lifecycle host for task tracking, notifications, storage and game-runtime services; its root layout and navigation routing are patched to Prism at build time.
+- The CI preparation copies Prism's Android resources, switches the launcher activity to Prism's portrait/landscape shell and patches the donor's navigation callbacks only in the temporary Mojo build workspace.
 - GitHub Actions runs JVM-only tests, prepares the pinned donor in the temporary build workspace, and builds a debug APK.
 
-Newly created instances currently contain metadata only. Minecraft libraries/assets are not downloaded yet, and these profiles cannot be launched until component resolution and the Mojo launch adapter are implemented. The donor account selector and settings screens remain accessible but are not yet fully adapted to Prism's desktop feature model.
+Newly created instances currently contain metadata only. Minecraft libraries/assets are not downloaded yet, and these profiles cannot be launched until component resolution and the Mojo launch adapter are implemented. The account selector remains backed by Mojo's account persistence and authentication code, but is now presented inside Prism's own header. The Mods page and settings page currently show their supported status and device/storage information; full mod management, editable launcher settings and game launch integration remain future work.
 
 ## Not implemented yet
 

@@ -8,7 +8,7 @@
 - Prism initializes after Mojo's application bootstrap and uses the storage paths already selected by the donor.
 - The Android package identity and launcher labels are changed to Prism at build time. The donor submodule itself remains pinned and unmodified in Git.
 - Prism core provides a validated storage layout and device capability detection.
-- Prism has its own Android home screen and instance metadata repository. The existing account spinner and settings entry points remain supplied by the donor activity.
+- Prism owns the Android launcher shell, account selector, bottom navigation, instance, mod, account, settings and provider-selection screens. Mojo remains the technical provider for account authentication, Android system services, Java runtimes and game execution.
 
 ## Current functionality
 
@@ -16,7 +16,9 @@
 - Report malformed instance folders instead of silently hiding them.
 - Create vanilla instance metadata with validated names and Minecraft version identifiers.
 - Store profile metadata using safe directory names and atomic file writes.
-- Display the initial instance screen in English, Russian and Ukrainian.
+- Display the Prism shell and primary screens in English, Russian and Ukrainian.
+- Navigate between Instances, Mods, Accounts and Settings without returning to the donor launcher menu.
+- Use a Prism-styled authentication-provider picker while retaining the runtime's established sign-in flows.
 
 New profiles currently contain metadata only. Minecraft libraries and assets are not downloaded, and these profiles cannot be launched yet.
 
@@ -26,7 +28,9 @@ New profiles currently contain metadata only. Minecraft libraries and assets are
 - conversion of resolved components into complete Mojang launch metadata;
 - connection of Prism instances to Mojo's game runner;
 - instance import, copy, rename and delete workflows;
-- Prism-specific account, mod/provider and settings screens.
+- Instance-aware mod installation and management.
+- Editable Prism-specific settings and deeper runtime configuration.
+- Complete Prism instance resolution and launch integration.
 
 ## Build and security
 
