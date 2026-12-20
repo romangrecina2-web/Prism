@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="prism_home_eyebrow">PRISM LAUNCHER</string>
+    <string name="prism_home_title">Your instances</string>
+    <string name="prism_home_subtitle">Manage Minecraft profiles in one place.</string>
+    <string name="prism_instances_title">Instances</string>
+    <string name="prism_create_instance">Create</string>
+    <string name="prism_metadata_badge">PROFILE</string>
+    <string name="prism_unknown_version">Unknown version</string>
+    <string name="prism_instance_details">Minecraft %1$s · %2$d components</string>
+    <string name="prism_metadata_only">Profile metadata only · launch integration pending</string>
+    <string name="prism_invalid_instance">Invalid instance: %1$s</string>
+    <string name="prism_empty_title">No instances yet</string>
+    <string name="prism_empty_hint">Create a vanilla profile to get started.</string>
+    <string name="prism_instance_name_hint">Instance name</string>
+    <string name="prism_version_hint">Minecraft version</string>
+    <string name="prism_create_dialog_title">New vanilla instance</string>
+    <string name="prism_instance_created">Instance profile created</string>
+    <string name="prism_storage_error">Prism storage error: %1$s</string>
+    <plurals name="prism_instance_count">
+        <item quantity="one">%d instance</item>
+        <item quantity="other">%d instances</item>
+    </plurals>
+</resources>

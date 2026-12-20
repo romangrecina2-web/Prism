@@ -21,9 +21,10 @@ def prepare(root: Path) -> None:
     build = app / "build.gradle"
     manifest = app / "src/main/AndroidManifest.xml"
     tools = app / "src/main/java/git/artdeell/mojo/Tools.java"
+    main_layout = app / "src/main/res/layout/activity_mojo_ui.xml"
     resources = app / "src/main/res"
 
-    for required in (build, manifest, tools, resources):
+    for required in (build, manifest, tools, main_layout, resources):
         if not required.exists():
             raise RuntimeError(f"Pinned Mojo checkout is incomplete: {required}")
 
@@ -44,6 +45,11 @@ def prepare(root: Path) -> None:
     # PrismApplication subclasses it and initializes Prism's core after donor setup.
     replace_once(manifest, 'android:name=".MojoApplication"',
                  'android:name="org.prism.launcher.android.core.PrismApplication"')
+    # Keep the donor activity and its account/settings infrastructure, but replace
+    # only the initial home fragment with Prism's Android-native instance screen.
+    replace_once(main_layout,
+                 'android:name="git.artdeell.mojo.fragments.MainMenuFragment"',
+                 'android:name="org.prism.launcher.android.ui.PrismHomeFragment"')
     replace_once(tools, 'public static String APP_NAME = "MojoLauncher";',
                  'public static String APP_NAME = "PrismLauncher";')
     source = tools.read_text(encoding="utf-8").replace("PojavLauncher", "PrismLauncher")

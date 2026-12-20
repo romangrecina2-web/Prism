@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="prism_home_eyebrow">PRISM LAUNCHER</string>
+    <string name="prism_home_title">Ваші збірки</string>
+    <string name="prism_home_subtitle">Керуйте профілями Minecraft в одному місці.</string>
+    <string name="prism_instances_title">Збірки</string>
+    <string name="prism_create_instance">Створити</string>
+    <string name="prism_metadata_badge">ПРОФІЛЬ</string>
+    <string name="prism_unknown_version">Невідома версія</string>
+    <string name="prism_instance_details">Minecraft %1$s · компонентів: %2$d</string>
+    <string name="prism_metadata_only">Лише профіль · запуск ще не підключено</string>
+    <string name="prism_invalid_instance">Пошкоджена збірка: %1$s</string>
+    <string name="prism_empty_title">Збірок поки немає</string>
+    <string name="prism_empty_hint">Створіть vanilla-профіль, щоб почати.</string>
+    <string name="prism_instance_name_hint">Назва збірки</string>
+    <string name="prism_version_hint">Версія Minecraft</string>
+    <string name="prism_create_dialog_title">Нова vanilla-збірка</string>
+    <string name="prism_instance_created">Профіль створено</string>
+    <string name="prism_storage_error">Помилка сховища Prism: %1$s</string>
+    <plurals name="prism_instance_count">
+        <item quantity="one">%d збірка</item>
+        <item quantity="few">%d збірки</item>
+        <item quantity="many">%d збірок</item>
+        <item quantity="other">%d збірки</item>
+    </plurals>
+</resources>

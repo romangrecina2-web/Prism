@@ -41,11 +41,12 @@ jobs:
       - name: Run Prism core tests
         run: ./scripts/test-prism-core.sh
 
-      - name: Copy Prism core and metadata adapter into Android app
+      - name: Copy Prism core, metadata adapter and Android UI into app
         run: |
           cp -R android-adapter/src/main/java/. vendor/MojoLauncher/app_mojo/src/main/java/
           cp -R android-core/src/main/java/. vendor/MojoLauncher/app_mojo/src/main/java/
           cp -R android-runtime/src/main/java/. vendor/MojoLauncher/app_mojo/src/main/java/
+          cp -R android-runtime/src/main/res/. vendor/MojoLauncher/app_mojo/src/main/res/
 
       - name: Prepare pinned Mojo runtime as Prism
         run: python3 scripts/prepare_mojo.py vendor/MojoLauncher
