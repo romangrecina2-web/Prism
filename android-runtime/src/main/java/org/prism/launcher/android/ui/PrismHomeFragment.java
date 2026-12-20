@@ -21,6 +21,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
 
+import git.artdeell.mojo.R;
 import git.artdeell.mojo.fragments.MainMenuFragment;
 import org.prism.launcher.android.adapter.PrismInstanceDescriptor;
 import org.prism.launcher.android.adapter.PrismInstanceRepository;
