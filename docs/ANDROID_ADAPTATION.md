@@ -8,8 +8,8 @@
 | Android platform core | Prism Android | Prism application bootstrap, device capability detection and storage layout |
 | Instance metadata | Prism Launcher | Parse `instance.cfg`, `mmc-pack.json` and component patch data |
 | Instance management | Prism Android | Scan, validate and create Prism instance metadata in Android app storage |
+| Android home screen | Prism Android | Native instance list, status cards and vanilla profile creation |
 | Prism launch integration | Prism Android (next stage) | Resolve Prism components and translate them into the launch metadata expected by Mojo |
-| Launcher UI and features | Prism Launcher (next stage) | Native Android instance, account, settings and mod workflows |
 
 ## Runtime bootstrap
 
@@ -42,16 +42,19 @@ Mojo itself selects app-scoped external storage on Android 10+ and the legacy `g
 - `PrismApplication`, `PrismCore`, `PrismStorageLayout` and `PrismRuntimeCapabilities` establish the Android core.
 - `PrismInstanceReader` reads Prism instance metadata and component patches.
 - `PrismInstanceRepository` scans instances, returns validation warnings for broken folders, and creates vanilla instance metadata using safe directory names and atomic file writes.
+- `PrismHomeFragment` replaces only the donor's initial home fragment. It preserves the donor activity, account spinner, settings navigation and runtime services while presenting a Prism-styled instance list.
+- The CI preparation copies Prism's Android resources and replaces the home fragment class only in the temporary Mojo build workspace.
 - GitHub Actions runs JVM-only tests, prepares the pinned donor in the temporary build workspace, and builds a debug APK.
 
-Newly created instances currently contain metadata only. Minecraft libraries/assets are not downloaded yet, and these profiles cannot be launched until component resolution and the Mojo launch adapter are implemented.
+Newly created instances currently contain metadata only. Minecraft libraries/assets are not downloaded yet, and these profiles cannot be launched until component resolution and the Mojo launch adapter are implemented. The donor account selector and settings screens remain accessible but are not yet fully adapted to Prism's desktop feature model.
 
 ## Not implemented yet
 
 - Prism component inheritance and patch merging;
 - conversion of a Prism instance to a complete Mojang version document;
 - passing the resolved classpath, arguments, Java requirements and exact per-instance game directory to Mojo's game runner;
-- Prism-native Android launcher screens, account flows, settings and mod/provider screens.
+- instance import, copy, rename and delete workflows;
+- Prism-specific account, mod/provider and settings screens.
 
 ## Licensing and release safety
 
