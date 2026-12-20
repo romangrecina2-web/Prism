@@ -7,6 +7,7 @@
 | Android runtime and app bootstrap | MojoLauncher | JVM startup, JNI, Java runtimes, native graphics, SDL/GLFW, input, game activity and game runner |
 | Android platform core | Prism Android | Prism application bootstrap, device capability detection and storage layout |
 | Instance metadata | Prism Launcher | Parse `instance.cfg`, `mmc-pack.json` and component patch data |
+| Instance management | Prism Android | Scan, validate and create Prism instance metadata in Android app storage |
 | Prism launch integration | Prism Android (next stage) | Resolve Prism components and translate them into the launch metadata expected by Mojo |
 | Launcher UI and features | Prism Launcher (next stage) | Native Android instance, account, settings and mod workflows |
 
@@ -39,15 +40,18 @@ Mojo itself selects app-scoped external storage on Android 10+ and the legacy `g
 - MojoLauncher is pinned as a Git submodule and retained as the technical runtime donor.
 - Prism has its own application ID (`org.prism.launcher`) and build-time app name. The debug APK is signed with the donor's debug build configuration; no release signing key is used.
 - `PrismApplication`, `PrismCore`, `PrismStorageLayout` and `PrismRuntimeCapabilities` establish the Android core.
-- The Prism instance metadata reader remains available and has its own self-test.
+- `PrismInstanceReader` reads Prism instance metadata and component patches.
+- `PrismInstanceRepository` scans instances, returns validation warnings for broken folders, and creates vanilla instance metadata using safe directory names and atomic file writes.
 - GitHub Actions runs JVM-only tests, prepares the pinned donor in the temporary build workspace, and builds a debug APK.
+
+Newly created instances currently contain metadata only. Minecraft libraries/assets are not downloaded yet, and these profiles cannot be launched until component resolution and the Mojo launch adapter are implemented.
 
 ## Not implemented yet
 
 - Prism component inheritance and patch merging;
 - conversion of a Prism instance to a complete Mojang version document;
 - passing the resolved classpath, arguments, Java requirements and exact per-instance game directory to Mojo's game runner;
-- Prism-native instance management, account flows, settings and mod/provider screens.
+- Prism-native Android launcher screens, account flows, settings and mod/provider screens.
 
 ## Licensing and release safety
 

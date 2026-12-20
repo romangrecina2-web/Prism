@@ -18,4 +18,5 @@ mapfile -t SOURCES < <(find \
   -type f -name '*.java' -print | sort)
 javac --release 8 -cp "$GSON_JAR" -d "$OUT" "${SOURCES[@]}"
 java -ea -cp "$OUT:$GSON_JAR" org.prism.launcher.android.adapter.PrismInstanceReaderSelfTest
+java -ea -cp "$OUT:$GSON_JAR" org.prism.launcher.android.adapter.PrismInstanceRepositorySelfTest
 java -ea -cp "$OUT:$GSON_JAR" org.prism.launcher.android.core.PrismStorageLayoutSelfTest
